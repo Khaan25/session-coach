@@ -133,6 +133,23 @@ Model keys still come from `.env.local`. Set `MODEL_PROVIDER=fake pnpm dev` to g
 
 Neither runs in `pnpm test`: both need the local stack. CI runs `pnpm test:rls` in its own job; e2e stays local. `pnpm test:e2e` also needs `pnpm --filter web exec playwright install chromium` once.
 
+## Domain
+
+DNS for `coach.ziaa.me` is at Hostinger (hPanel → Domains → `ziaa.me` → DNS). The site is a CNAME, `coach` → `1740c04899f27402.vercel-dns-017.com`, which follows Vercel when its IP changes.
+
+A CNAME can't share its name with an MX record, so receiving email at `@coach.ziaa.me` needs an A record instead: `coach` → `216.198.79.1` (Vercel's IP on 2026-12-27).
+
+If the site doesn't load:
+
+1. Ask Vercel which IP it wants now, and look for `recommendedIPv4`, rank 1:
+
+   ```bash
+   vercel api /v6/domains/coach.ziaa.me/config
+   ```
+
+2. Compare it with what DNS answers: `dig +short coach.ziaa.me`
+3. With the CNAME, `dig` may show other Vercel IPs, which is fine: check that the CNAME still matches `recommendedCNAME`. With an A record, put Vercel's IP in it if they differ.
+
 ## Agreed before the repo
 
 | Topic              | Decision                                                                                                                      |
